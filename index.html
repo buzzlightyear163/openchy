@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Openchy · Know the block every name opens</title>
+<meta name="description" content="A live clock for Bitcoin's four-letter Rune names. See which names open in the next block, count down to XMAS, SATS and PEPE, see who etched each name first, and spot coins wearing names that can't exist yet.">
+<meta property="og:title" content="Openchy · Know the block every name opens">
+<meta property="og:description" content="Live clock for Bitcoin's four-letter Rune names. Countdowns, who etched first, and a fake-name check.">
+<meta property="og:image" content="/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="/og.png">
+<meta name="theme-color" content="#0b0907">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#top" aria-label="Openchy home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="2.5" width="24" height="4.5" rx="1.6" fill="#f6eee4"/><rect x="4" y="25" width="24" height="4.5" rx="1.6" fill="#f6eee4"/><path d="M8.2 9.5h15.6L16 16.4z" fill="none" stroke="#f6eee4" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 16.4l8.6 8.6H7.4z" fill="#f7931a"/></svg>
+      OPENCHY
+    </a>
+    <nav aria-label="Sections"><a class="on" href="#clock">Clock</a><a href="#departures">Departures</a><a href="#etched">Just etched</a><a href="#check">Fake check</a><a href="#how">How it works</a></nav>
+    <div class="pill"><span class="dot"></span><span>Block <b id="hTip">…</b></span><span class="ago" id="hAgo"></span></div>
+    <a class="buy" id="buyTop" href="https://etchy.fun" target="_blank" rel="noopener">Buy $OPENCHY</a>
+  </div>
+</header>
+
+<main id="top">
+<div class="wrap">
+<section class="hero" id="clock">
+  <div>
+    <p class="kick">Bitcoin's four-letter Runes are opening. <b id="perBlock">26 names a block.</b></p>
+    <h1>Know the block every name opens.</h1>
+    <div class="board" aria-live="polite">
+      <div class="blab"><span>Open right now, down to</span><span id="openCount"></span></div>
+      <div class="flaps">
+        <div class="flap"><span id="f0">Z</span></div>
+        <div class="flap"><span id="f1">Z</span></div>
+        <div class="flap"><span id="f2">Z</span></div>
+        <div class="flap"><span id="f3">Z</span></div>
+        <div class="plus"><b>→ ZZZZ</b><span>Every name from here to ZZZZ can be etched in the next block.</span></div>
+      </div>
+      <div class="stats">
+        <div><b id="sNext">…</b><span>Opens next block</span></div>
+        <div><b id="sDay">…</b><span>Day of ~122</span></div>
+        <div><b id="sEta">…</b><span>Next block, roughly</span><div class="nb"><i id="nbar"></i></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <aside class="cd" aria-live="polite">
+      <div class="chips" id="chips" role="tablist" aria-label="Known names"></div>
+      <div class="cdtop">
+        <div><small id="cdLab">Opens in</small><h2 id="cdName">ZORA</h2></div>
+        <div class="when"><span id="cdWhenLab">Earliest etch</span><b id="cdWhen">…</b></div>
+      </div>
+      <div class="clock">
+        <div class="u"><b id="uD">0</b><span>days</span></div>
+        <div class="u"><b id="uH">00</b><span>hours</span></div>
+        <div class="u"><b id="uM">00</b><span>minutes</span></div>
+        <div class="u blk"><b id="uB">0</b><span>blocks</span></div>
+      </div>
+      <div class="rows">
+        <div class="row"><span>Opens at block</span><b id="rBlock">…</b></div>
+        <div class="row"><span>On Bitcoin</span><b id="rBtc">…</b></div>
+        <div class="row"><span>On Etchy</span><b id="rEtchy">Loading…</b></div>
+      </div>
+    </aside>
+    <form class="check" id="qchk">
+      <input id="qq" placeholder="Paste a name or a coin. Try SATS" autocomplete="off" spellcheck="false" aria-label="Rune name or coin address">
+      <button type="submit">Check</button>
+    </form>
+    <div class="res" id="qres" aria-live="polite">Is that SATS coin real? Paste the name and see if it can even be etched yet.</div>
+  </div>
+</section>
+
+<section class="run" aria-label="Opening runway">
+  <div class="rhead"><span>The alphabet runs backwards: <b>Z</b> opened first, <b>A</b> opens last</span><span id="pct"></span></div>
+  <div class="track" id="track">
+    <div class="alpha" id="alpha"><div class="fill" id="fill"></div></div>
+    <div class="now" id="now"></div>
+  </div>
+  <div class="ends"><span>Block 980,000 · 13 Dec 2026</span><span>Block 997,499 · <span id="endDate">~Apr 2027</span></span></div>
+</section>
+</div>
+
+<section class="sec" id="departures">
+  <div class="wrap">
+    <div class="sh">
+      <h2>Departures</h2>
+      <p>Every name people want, with the block it opens, who etched it first, and the real coin. Add any four-letter name to the board.</p>
+    </div>
+    <div class="dep" role="table" aria-label="Departures board">
+      <div class="dh" role="row"><span>Name</span><span>Opens at</span><span>Status</span><span>First etched by</span><span>On Etchy</span><span></span></div>
+      <div id="depRows"></div>
+      <form class="add" id="addForm">
+        <input id="addIn" maxlength="9" placeholder="BTCX" aria-label="Add a four-letter name" autocomplete="off" spellcheck="false">
+        <button type="submit">Add to board</button>
+        <span id="addMsg">Saved in this browser.</span>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="etched">
+  <div class="wrap">
+    <div class="sh">
+      <h2>Who got there first</h2>
+      <p>Four-letter Runes etched on Bitcoin since the window opened, and every block's names, free or taken.</p>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <h3>Just etched</h3>
+        <p id="feedSub">Reading the latest etchings from ordinals.com…</p>
+        <div class="feed" id="feed"></div>
+      </div>
+      <div class="panel">
+        <h3>Block inspector</h3>
+        <p>Each block opens 26 or 27 names. See which ones someone already etched and which are still free.</p>
+        <div class="ins">
+          <button class="btn" id="bPrev" aria-label="Previous block">‹</button>
+          <div class="bl"><b id="bNum">…</b><span id="bSub"></span></div>
+          <button class="btn" id="bNext" aria-label="Next block">›</button>
+          <form id="bGo"><input id="bIn" maxlength="4" placeholder="Name" aria-label="Jump to the block of a name" autocomplete="off" spellcheck="false"></form>
+        </div>
+        <div class="tiles" id="tiles"></div>
+        <div class="legend"><span><i style="background:var(--or)"></i>Etched</span><span><i style="border:1px solid var(--ok)"></i>Open and free</span><span><i style="background:#2c231a"></i>Not open yet</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="check">
+  <div class="wrap">
+    <div class="sh">
+      <h2>Fake check</h2>
+      <p>A coin can call itself anything. Its Bitcoin Rune can't. Paste a name or a coin address and see what's really behind it.</p>
+    </div>
+    <div class="fk">
+      <div>
+        <form class="big" id="fchk">
+          <input id="fq" placeholder="SATS, PEPE, or a coin address" autocomplete="off" spellcheck="false" aria-label="Rune name or coin address">
+          <button class="btn" type="submit">Check</button>
+        </form>
+        <div class="card" id="fcard" aria-live="polite"><p class="hint">Try a name that hasn't opened yet, like SATS. Or paste the address of a coin you're about to buy.</p></div>
+      </div>
+      <div class="panel">
+        <h3>Wearing names that haven't opened</h3>
+        <p>Coins on Etchy whose ticker is a four-letter name nobody can etch yet. None of them is that Rune.</p>
+        <div class="wall" id="wall"><div class="empty">Loading every Etchy Rune…</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="how">
+  <div class="wrap">
+    <div class="sh">
+      <h2>How it works</h2>
+      <p>No guesses. The opening schedule is a rule in the Runes protocol, and everything else is read live from Bitcoin.</p>
+    </div>
+    <div class="steps">
+      <div class="st"><div class="ic">1</div><h3>The rule</h3><p>Rune names unlock by length, a little every block. Since block 980,000 on 13 December, four-letter names open from ZZZZ down to AAAA over 17,500 blocks, about four months.</p></div>
+      <div class="st"><div class="ic">2</div><h3>The clock</h3><p>Openchy reads the latest block from mempool.space and runs the protocol's own formula, so every countdown is exact to the block. Times are estimates at ten minutes a block.</p></div>
+      <div class="st"><div class="ic">3</div><h3>The record</h3><p>Who etched a name, and when, comes from ordinals.com. The real coin comes from Etchy's public API, matched by the Rune's actual name on Bitcoin, never by ticker.</p></div>
+    </div>
+    <div class="formula">
+<pre><em>// a name's place in line (A = 0 … Z = 25)</em>
+value = 18278 + b1·17576 + b2·676 + b3·26 + b4
+
+<em>// the block it opens</em>
+block ≈ 980000 + (475254 − value) × 17500 / 456976
+
+XMAS → <span id="fx1">981,707</span>   SATS → <span id="fx2">985,365</span>   PEPE → <span id="fx3">987,285</span></pre>
+      <ul>
+        <li><b>Why Z first?</b> The protocol lowers the shortest allowed name step by step, so the highest values (Z…) clear first.</li>
+        <li><b>Want it the block it opens?</b> An etching has to be committed on chain and confirmed six blocks before the name can be revealed. Plan your commit ahead.</li>
+        <li><b>Why are there SATS coins already?</b> A ticker is just a label. On Etchy, a coin's Rune gets a long reserved name unless it picks its own, so a "SATS" coin today runs on a Rune called something like AAAA…CNCN.</li>
+        <li><b>Is the schedule guaranteed?</b> The block numbers are. The dates move with how fast blocks come in.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap fg">
+    <div>
+      <a class="logo" href="#top" aria-label="Openchy">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="2.5" width="24" height="4.5" rx="1.6" fill="#f6eee4"/><rect x="4" y="25" width="24" height="4.5" rx="1.6" fill="#f6eee4"/><path d="M8.2 9.5h15.6L16 16.4z" fill="none" stroke="#f6eee4" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 16.4l8.6 8.6H7.4z" fill="#f7931a"/></svg>
+        OPENCHY
+      </a>
+      <p>Know the block every name opens. A live clock for Bitcoin's four-letter Rune names.</p>
+      <div class="ca" id="caBox" hidden><code id="caText"></code><button id="caCopy" type="button">Copy CA</button></div>
+    </div>
+    <div>
+      <h4>Openchy</h4>
+      <ul><li><a href="#departures">Departures</a></li><li><a href="#etched">Just etched</a></li><li><a href="#check">Fake check</a></li><li><a id="xLink" href="https://x.com" target="_blank" rel="noopener">X</a></li></ul>
+    </div>
+    <div>
+      <h4>Data from</h4>
+      <ul><li><a href="https://mempool.space" target="_blank" rel="noopener">mempool.space</a></li><li><a href="https://ordinals.com/runes" target="_blank" rel="noopener">ordinals.com</a></li><li><a href="https://etchy.fun/docs/api" target="_blank" rel="noopener">Etchy public API</a></li><li><a href="https://docs.ordinals.com/runes.html" target="_blank" rel="noopener">Runes protocol</a></li></ul>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
