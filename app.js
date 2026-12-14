@@ -420,8 +420,24 @@ function wall() {
 }
 
 /* ---------- wiring ---------- */
+let bgOn = false;
+function waveFromClock(h) {
+  const r = document.querySelector('.flaps').getBoundingClientRect();
+  window.OCBG.wave(namesIn(h), r.left + r.width * 0.4, r.top + r.height / 2);
+}
+function background() {
+  if (!window.OCBG) return;
+  if (bgOn) { waveFromClock(tip); return; }
+  bgOn = true;
+  window.OCBG.start({
+    opened: n => { const m = minAt(tip + 1), out = []; for (let v = m; v < Math.min(MAXV, m + n); v++) out.push(nameOf(v)); return out; },
+    upcoming: n => { const m = minAt(tip + 1), out = []; for (let v = m - 1; v >= Math.max(18278, m - n); v--) out.push(nameOf(v)); return out; }
+  });
+  setTimeout(() => waveFromClock(tip), 1200);
+}
 function onBlock(first) {
   hero(); depRender(); if (bFollow || first) inspector();
+  background();
   if (!first && feed) soon('scan', () => { sessionStorage.removeItem('oc-feed'); scanEtched(); }, 4000);
   wall();
 }
