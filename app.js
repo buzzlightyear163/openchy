@@ -63,7 +63,8 @@ let soonT = {}; const soon = (k, fn, ms = 120) => { clearTimeout(soonT[k]); soon
 
 /* ---------- state ---------- */
 const KNOWN = ['ZORA', 'ZERO', 'YOLO', 'XMAS', 'SATS', 'ORDI', 'PEPE', 'MOON', 'DOGE'];
-const ANCHOR = [980094, 1797229450];
+const ANCHOR = [980113, 1797240650];
+const NOISE = ['TEST'];   // test launches, not worth a spot on the wall
 let tip = 0, tipT = 0, live = false, sel = null, lastFront = '', lastTip = 0;
 let etchy = null;                 // { byRune, byTicker, byMint, list }
 let watch = store.get('oc-watch', []).filter(n => /^[A-Z]{4}$/.test(n) && !KNOWN.includes(n)).slice(0, 12);
@@ -261,15 +262,17 @@ let feed = null; // { items:[{name, block, time, id, txid}], since, full }
 async function scanEtched() {
   const cached = sget('oc-feed', 150000);
   if (cached) { feed = cached; feedRender(); return; }
-  const found = []; let since = null, full = false;
-  for (let p = 0; p < 10; p++) {
-    let html;
-    try { html = await get('https://ordinals.com/runes' + (p ? '/' + p : ''), 'text'); } catch { break; }
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    const names = [...doc.querySelectorAll('main li a')].map(a => plain(a.textContent));
-    if (!names.length) break;
-    names.forEach(n => { if (/^[A-Z]{4}$/.test(n)) found.push(n); const rb = reservedBlock(n); if (rb != null) since = since == null ? rb : Math.min(since, rb); });
-    if (since != null && since < FIRST) { full = true; break; }
+  const found = []; let since = null, full = false, stop = false;
+  for (let p0 = 0; p0 < 24 && !stop; p0 += 6) {
+    const pages = await pool([0, 1, 2, 3, 4, 5].map(i => p0 + i), 6, p => get('https://ordinals.com/runes' + (p ? '/' + p : ''), 'text'));
+    for (const html of pages) {
+      if (!html) { stop = true; break; }
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const names = [...doc.querySelectorAll('main li a')].map(a => plain(a.textContent));
+      if (!names.length) { stop = true; break; }
+      names.forEach(n => { if (/^[A-Z]{4}$/.test(n) && !found.includes(n)) found.push(n); const rb = reservedBlock(n); if (rb != null) since = since == null ? rb : Math.min(since, rb); });
+      if (since != null && since < FIRST) { full = true; stop = true; break; }
+    }
   }
   const infos = await pool(found, 4, n => runeInfo(n));
   const items = found.map((n, i) => infos[i] && infos[i].etched ? { name: n, ...infos[i] } : null).filter(Boolean).filter(x => x.block >= FIRST);
@@ -297,7 +300,7 @@ function inspector() {
   if (bBlock == null || bFollow) bBlock = Math.min(LAST, Math.max(FIRST, tip));
   const h = bBlock, open = isOpen(h), names = namesIn(h);
   $('bNum').textContent = 'Block ' + fmt(h);
-  $('bSub').textContent = names[names.length - 1] + ' → ' + names[0] + ' · ' + (open ? (h === tip + 1 ? 'opens in the next block' : 'opened ' + (tip - h) + ' block' + (tip - h === 1 ? '' : 's') + ' ago') : 'opens in ' + (h - tip) + ' blocks, ~' + when(eta(h)));
+  $('bSub').textContent = names[names.length - 1] + ' → ' + names[0] + ' · ' + (open ? (h === tip + 1 ? 'opens in the next block' : h === tip ? 'opened in the latest block' : 'opened ' + (tip - h) + ' block' + (tip - h === 1 ? '' : 's') + ' ago') : 'opens in ' + (h - tip) + ' blocks, ~' + when(eta(h)));
   $('bPrev').disabled = h <= FIRST; $('bNext').disabled = h >= LAST;
   const tiles = names.map(n => {
     let cls = 'tile', lab = '';
@@ -411,7 +414,7 @@ function wall() {
   if (!etchy) return;
   if (etchy.err) { el.innerHTML = '<div class="empty">Etchy didn’t answer. Try again in a minute.</div>'; return; }
   const g = new Map();
-  etchy.list.forEach(c => { const t = c.ticker; if (!/^[A-Z]{4}$/.test(t) || c.rune === t) return; const b = opensAt(t); if (isOpen(b)) return; if (!g.has(t)) g.set(t, { t, b, n: 0, top: 0 }); const x = g.get(t); x.n++; x.top = Math.max(x.top, c.mcap || 0); });
+  etchy.list.forEach(c => { const t = c.ticker; if (!/^[A-Z]{4}$/.test(t) || c.rune === t || NOISE.includes(t)) return; const b = opensAt(t); if (isOpen(b)) return; if (!g.has(t)) g.set(t, { t, b, n: 0, top: 0 }); const x = g.get(t); x.n++; x.top = Math.max(x.top, c.mcap || 0); });
   const top = [...g.values()].sort((a, b) => b.n - a.n || a.b - b.b).slice(0, 10);
   el.innerHTML = top.length ? top.map(x => '<button class="wl" type="button" data-q="' + x.t + '">' + mf(x.t, 'sm ink') + '<div><b>Opens at block ' + fmt(x.b) + '</b><small>~' + day(eta(x.b)) + ' · biggest ' + (usd(x.top) || '$0') + '</small></div><div class="n">' + x.n + '<span>' + (x.n === 1 ? 'coin' : 'coins') + '</span></div></button>').join('') : '<div class="empty">No coins wearing unopened names right now.</div>';
 }
@@ -456,8 +459,8 @@ const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecti
 io.observe($('clock'));
 const ro = new ResizeObserver(() => marks()); ro.observe($('track'));
 
-estimate(); lastTip = tip; onBlock(true);
 pull();
+setTimeout(() => { if (!lastTip) { estimate(); lastTip = tip; onBlock(true); } }, 2500);
 loadEtchy();
 scanEtched();
 setInterval(tick, 1000);
