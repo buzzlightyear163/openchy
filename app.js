@@ -2,8 +2,8 @@
 {
 /* ---------- settings: fill in at launch ---------- */
 const CONFIG = {
-  ca: '',                         // $OPENCHY contract address
-  buy: 'https://etchy.fun',       // link for the Buy button (coin page)
+  ca: 'D2sq1pYsb4WKP1sCsX4m7qVYrApPC8Lmyr3ovi3cbQ3D',                         // $OPENCHY contract address
+  buy: 'https://etchy.fun/rune/D2sq1pYsb4WKP1sCsX4m7qVYrApPC8Lmyr3ovi3cbQ3D', // link for the Buy button (coin page)
   x: ''                           // X profile link
 };
 
